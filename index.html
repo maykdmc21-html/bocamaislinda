@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Boca Mais Linda</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fce4ec; /* Rosa bem clarinho de fundo */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Importante para as estrelas/corações não criarem barras de rolagem */
+            color: #333;
+        }
+
+        #container {
+            text-align: center;
+            z-index: 10; /* Garante que o texto/foto fiquem acima dos efeitos */
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 90%;
+        }
+
+        h1 {
+            color: #d81b60; /* Rosa escuro/magenta */
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+
+        #showButton {
+            background-color: #ff4081; /* Rosa choque */
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+        }
+
+        #showButton:hover {
+            background-color: #f50057;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 64, 129, 0.6);
+        }
+
+        #photoArea {
+            display: none; /* Escondido inicialmente */
+            margin-top: 30px;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #photoArea.visible {
+            display: block;
+            opacity: 1;
+        }
+
+        img.the-photo {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border: 5px solid white;
+        }
+
+        /* --- Estilos para o efeito de flutuação --- */
+        .particle {
+            position: fixed;
+            top: -10vh; /* Começa acima da tela */
+            user-select: none;
+            pointer-events: none; /* Não atrapalha o clique */
+            z-index: 1;
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        /* Keyframes para a animação de flutuação */
+        @keyframes floatDown {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) translateX(20px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <div id="buttonArea">
+            <h1>Clique no botão para ver a boca mais linda do mundo</h1>
+            <button id="showButton">Ver a Boca Mais Linda</button>
+        </div>
+
+        <div id="photoArea">
+            <h2 style="color: #ff4081; margin-bottom: 20px;">Ela é perfeita! 🥰</h2>
+            
+            <img src="foto.png" alt="Foto de uma boca linda" class="the-photo">
+        
+        </div>
+    </div>
+
+    <script>
+        const showButton = document.getElementById('showButton');
+        const buttonArea = document.getElementById('buttonArea');
+        const photoArea = document.getElementById('photoArea');
+
+        // Sons opcionais (descomente para ativar)
+        // const clickSound = new Audio('https://www.soundjay.com/buttons/sounds/button-16.mp3');
+        // const appearanceSound = new Audio('https://www.soundjay.com/misc/sounds/magic-chime-01.mp3');
+
+        showButton.addEventListener('click', function() {
+            // Se tiver som, toque
+            // clickSound.play().catch(()=>{}); 
+            // appearanceSound.play().catch(()=>{});
+
+            // Esconde o botão e mostra a foto
+            buttonArea.style.display = 'none';
+            photoArea.classList.add('visible');
+
+            // Inicia o efeito de flutuação
+            startFloatingParticles();
+        });
+
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+
+            // Decide se é um coração ou estrela
+            const isHeart = Math.random() > 0.4; // 60% corações, 40% estrelas
+            if (isHeart) {
+                particle.innerHTML = '❤️';
+                particle.style.color = Math.random() > 0.5 ? '#ff4081' : '#d81b60'; // Tons de rosa
+                particle.style.fontSize = Math.random() * (24 - 12) + 12 + 'px'; // Tamanho variado
+            } else {
+                particle.innerHTML = '⭐';
+                particle.style.color = '#ffeb3b'; // Amarelo
+                particle.style.fontSize = Math.random() * (20 - 10) + 10 + 'px'; // Tamanho variado
+            }
+
+            // Posição horizontal aleatória
+            particle.style.left = Math.random() * 100 + 'vw';
+
+            // Duração da animação aleatória (mais lento ou mais rápido)
+            const duration = Math.random() * (8 - 4) + 4; // Entre 4 e 8 segundos
+            particle.style.animation = `floatDown ${duration}s linear infinite`;
+            
+            // Pequeno delay aleatório para não começarem todos juntos
+            particle.style.animationDelay = Math.random() * 5 + 's';
+
+            document.body.appendChild(particle);
+
+            // Remove o elemento após a animação para não pesar a página
+            setTimeout(() => {
+                particle.remove();
+            }, (duration + 5) * 1000); // Duração + delay máximo
+        }
+
+        function startFloatingParticles() {
+            // Cria um monte de partículas no começo
+            for(let i = 0; i < 50; i++) {
+                createParticle();
+            }
+
+            // Continua criando partículas periodicamente
+            setInterval(createParticle, 300); // Cria uma nova a cada 300ms
+        }
+    </script>
+
+</body>
+</html>
